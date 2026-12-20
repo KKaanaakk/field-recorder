@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.local
+.env.production
+backend/data/
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+.vercel/
+.DS_Store
+*.log
