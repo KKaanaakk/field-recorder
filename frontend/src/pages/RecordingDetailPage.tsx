@@ -19,53 +19,59 @@ export default function RecordingDetailPage() {
   }, [id])
 
   return (
-    <main className="page">
+    <main className="page" id="main">
       <p>
         <Link to="/dashboard">Back to recordings</Link>
       </p>
-      {!recording && !error && <p className="status">Loading clip…</p>}
+      {!recording && !error && (
+        <div className="skeleton" aria-busy="true" aria-live="polite">
+          <span className="visually-hidden">Loading clip…</span>
+          <div className="skeleton-player" />
+          <div className="skeleton-row" />
+          <div className="skeleton-row" />
+        </div>
+      )}
       {error && <p className="status error">{error}</p>}
       {recording && (
         <div className="detail-grid">
           <div>
             <h1>{recording.contributor_name}</h1>
             <p className="lede">
-              {recording.status} · {recording.device_type || 'unknown device'} ·{' '}
-              {recording.duration_ms ? formatDuration(recording.duration_ms) : 'no duration'}
+              {recording.status}, {recording.device_type || 'unknown device'}, {recording.duration_ms ? formatDuration(recording.duration_ms) : 'no duration'}
             </p>
           </div>
           {recording.playback_url ? (
-            <video src={recording.playback_url} controls playsInline />
+            <video src={recording.playback_url} controls playsInline poster="/viewfinder-poster.svg" />
           ) : (
             <div className="preview-empty">Playback is not ready for this clip.</div>
           )}
-          <div className="meta-list">
+          <dl className="meta-list">
             <div>
-              <span>Requested</span>
-              <strong>
-                {recording.requested_resolution} · {recording.requested_width}×{recording.requested_height} ·{' '}
-                {recording.requested_fps} fps · {cameraLabel(recording.requested_camera)} ·{' '}
-                {recording.requested_channels} ch · {recording.requested_sample_rate} Hz
-              </strong>
+              <dt>Requested</dt>
+              <dd>
+                {recording.requested_resolution}, {recording.requested_width}×{recording.requested_height},{' '}
+                {recording.requested_fps} fps, {cameraLabel(recording.requested_camera)},{' '}
+                {recording.requested_channels} ch, {recording.requested_sample_rate} Hz
+              </dd>
             </div>
             <div>
-              <span>Captured</span>
-              <strong>
-                {recording.actual_width ?? '—'}×{recording.actual_height ?? '—'} · {recording.actual_fps ?? '—'} fps ·{' '}
-                {recording.actual_channels ?? '—'} ch · {recording.actual_sample_rate ?? '—'} Hz
-              </strong>
+              <dt>Captured</dt>
+              <dd>
+                {recording.actual_width ?? 'none'}×{recording.actual_height ?? 'none'}, {recording.actual_fps ?? 'none'} fps,{' '}
+                {recording.actual_channels ?? 'none'} ch, {recording.actual_sample_rate ?? 'none'} Hz
+              </dd>
             </div>
             <div>
-              <span>File</span>
-              <strong>
-                {recording.mime_type || '—'} · {formatBytes(recording.byte_size)}
-              </strong>
+              <dt>File</dt>
+              <dd>
+                {recording.mime_type || 'none'}, {formatBytes(recording.byte_size)}
+              </dd>
             </div>
             <div>
-              <span>Spec check</span>
-              <strong>{recording.spec_ok ? 'On spec' : recording.spec_notes.join(' · ') || 'Needs review'}</strong>
+              <dt>Spec check</dt>
+              <dd>{recording.spec_ok ? 'On spec' : recording.spec_notes.join(', ') || 'Needs review'}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       )}
     </main>

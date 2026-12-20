@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(72% 0.12 40); --color-success: oklch(84% 0.04 85);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(12% 0.008 60); --color-paper-2: oklch(17% 0.012 58); --color-paper-3: oklch(22% 0.016 52);
+  --color-ink: oklch(93% 0.03 85); --color-ink-2: oklch(84% 0.024 78); --color-muted: oklch(68% 0.02 70);
+  --color-rule: oklch(30% 0.014 60);
+  --color-accent: oklch(74% 0.13 80); --color-accent-2: oklch(82% 0.1 80); --color-accent-ink: oklch(16% 0.02 70); --color-focus: oklch(82% 0.1 80);
+  --color-scrim: oklch(12% 0.008 60 / 0.82);
+  --font-display: "Young Serif", Georgia, serif; --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 14px; --radius-pill: 999px; --radius-control: 10px; --rule-hair: 1px;
+  --shadow-card: 0 16px 40px oklch(8% 0.01 60 / 0.4);
+  --tracking-display: -0.012em;
+  --grain: 0.15; --display-weight: 400;
+  --control-h: 40px; --hit: 44px;
+  --texture-opacity: 0.08;
+}

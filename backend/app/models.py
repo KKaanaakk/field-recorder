@@ -25,7 +25,7 @@ class Recording(Base):
     contributor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("contributors.id"), index=True)
     status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     storage_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    multipart_upload_id: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    multipart_upload_id: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     mime_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
     byte_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
     duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)

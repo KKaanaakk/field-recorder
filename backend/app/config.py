@@ -51,12 +51,18 @@ class Settings(BaseSettings):
         if url.startswith("postgresql://") and not url.startswith("postgresql+"):
             url = "postgresql+asyncpg://" + url[len("postgresql://") :]
         parts = urlsplit(url)
+        netloc = parts.netloc
+        # Neon pooler caches prepared plans. After ALTER TYPE, asyncpg raises
+        # InvalidCachedStatementError until those pooled connections disappear.
+        # This Render service is a single instance, so the direct host is safer.
+        if "neon.tech" in netloc and "-pooler." in netloc:
+            netloc = netloc.replace("-pooler.", ".", 1)
         query = [
             (key, value)
             for key, value in parse_qsl(parts.query, keep_blank_values=True)
             if key not in {"sslmode", "channel_binding"}
         ]
-        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+        return urlunsplit((parts.scheme, netloc, parts.path, urlencode(query), parts.fragment))
 
     @property
     def database_requires_ssl(self) -> bool:

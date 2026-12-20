@@ -9,5 +9,6 @@ frontend/node_modules/
 frontend/dist/
 frontend/.env
 .vercel/
+.cursor/mcp.json
 .DS_Store
 *.log

@@ -69,6 +69,18 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(settings.database_requires_ssl)
 
+    def test_neon_pooler_url_uses_direct_host(self) -> None:
+        settings = Settings(
+            database_url=(
+                "postgresql://user:pass@ep-demo-pooler.ap-southeast-1.aws.neon.tech/"
+                "recorder?sslmode=require&channel_binding=require"
+            )
+        )
+        self.assertEqual(
+            settings.async_database_url,
+            "postgresql+asyncpg://user:pass@ep-demo.ap-southeast-1.aws.neon.tech/recorder",
+        )
+
     def test_local_storage_round_trip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             settings = Settings(local_storage_dir=tmp, public_api_url="http://localhost:8000")

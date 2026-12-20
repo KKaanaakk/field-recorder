@@ -6,6 +6,9 @@ import RecorderPage from './pages/RecorderPage'
 export default function App() {
   return (
     <div className="app-shell">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <header className="topbar">
         <NavLink to="/" className="brand">
           Field Recorder

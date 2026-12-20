@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ackPart,
   completeRecording,
@@ -24,6 +25,8 @@ import {
 } from '../lib/recorder'
 
 type Phase = 'idle' | 'ready' | 'recording' | 'review' | 'uploading' | 'done'
+
+const POSTER = '/viewfinder-poster.svg'
 
 export default function RecorderPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -51,6 +54,7 @@ export default function RecorderPage() {
 
   const mimeType = useMemo(() => pickMimeType(), [])
   const maxMs = specs?.max_duration_ms ?? 60_000
+  const settingsLocked = phase !== 'idle'
 
   useEffect(() => {
     getSpecs()
@@ -221,150 +225,188 @@ export default function RecorderPage() {
       (settings.height && settings.height < (resolution === '4k' ? 2160 : resolution === '1080p' ? 1080 : 720)) ||
       (settings.channels && settings.channels !== 1))
 
+  const livePreview = phase === 'ready' || phase === 'recording' || phase === 'uploading'
+
   return (
-    <main className="page recorder-page">
-      <h1>Record a field clip</h1>
-      <p className="lede">
-        Choose resolution, frame rate, and camera. The dashboard stores what the device actually captured.
-      </p>
-
-      {phase === 'idle' && (
-        <div className="setup-grid">
-          <label className="field">
-            <span>Your name</span>
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Name shown on the dashboard"
-              autoComplete="name"
-            />
-          </label>
-          <label className="field">
-            <span>Resolution</span>
-            <select value={resolution} onChange={(event) => setResolution(event.target.value as Resolution)}>
-              {(specs?.resolutions ?? ['720p', '1080p', '4k']).map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>Frame rate</span>
-            <select value={fps} onChange={(event) => setFps(Number(event.target.value))}>
-              {(specs?.fps_options ?? [24, 30, 60]).map((option) => (
-                <option key={option} value={option}>
-                  {option} fps
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>Camera</span>
-            <select value={camera} onChange={(event) => setCamera(event.target.value as CameraFacing)}>
-              <option value="user">Front camera</option>
-              <option value="environment">Rear camera</option>
-            </select>
-          </label>
-        </div>
-      )}
-
-      <div className={`preview-wrap${phase === 'idle' || phase === 'done' ? ' is-idle' : ''}`}>
-        {phase === 'review' && previewUrl ? (
-          <video src={previewUrl} controls playsInline />
-        ) : (
-          <video
-            ref={videoRef}
-            muted
-            playsInline
-            autoPlay
-            className={phase === 'ready' || phase === 'recording' || phase === 'uploading' ? '' : 'is-hidden'}
-          />
-        )}
-        {phase === 'idle' && (
-          <div className="preview-empty">Camera preview starts after you choose settings and enable access.</div>
-        )}
-        {phase === 'done' && (
-          <div className="preview-empty">Upload complete. The clip is on the dashboard.</div>
-        )}
-        <div className={`rec-pill${phase === 'recording' ? ' on' : ''}`}>
-          <span className="rec-dot" />
-          REC {formatDuration(elapsed)}
-        </div>
+    <main className="page recorder-page" id="main">
+      <div className="page-head">
+        <h1>Record a field clip</h1>
+        <p className="lede">
+          Choose resolution, frame rate, and camera. The dashboard stores what the device actually captured.
+        </p>
       </div>
 
-      <div className="spec-row">
-        <span className="chip">
-          Requested <strong>{resolution} · {fps} fps · {cameraLabel(camera)}</strong>
-        </span>
-        <span className="chip">
-          Audio <strong>mono / 48 kHz</strong>
-        </span>
-        <span className="chip">
-          Actual{' '}
-          <strong>
-            {settings?.width && settings?.height ? `${settings.width}×${settings.height}` : 'waiting'}
-            {settings?.fps ? ` · ${settings.fps} fps` : ''}
-          </strong>
-        </span>
-        <span className={`chip${belowSpec ? ' warn' : ''}`}>
-          Captured audio{' '}
-          <strong>
-            {settings?.channels ? `${settings.channels} ch` : '—'} /{' '}
-            {settings?.sampleRate ? `${settings.sampleRate} Hz` : '—'}
-          </strong>
-        </span>
-      </div>
-
-      <div className="actions">
-        {phase === 'idle' && (
-          <button className="btn btn-primary" onClick={enableCamera}>
-            Enable camera
-          </button>
-        )}
-        {phase === 'ready' && (
-          <>
-            <button className="btn btn-danger" onClick={startRecording}>
-              Start recording
-            </button>
-            <button className="btn btn-ghost" onClick={reset}>
-              Change settings
-            </button>
-          </>
-        )}
-        {phase === 'recording' && (
-          <button className="btn btn-primary" onClick={stopRecording}>
-            Stop
-          </button>
-        )}
-        {phase === 'review' && (
-          <>
-            <button className="btn btn-primary" onClick={upload}>
-              {error ? 'Retry upload' : 'Upload recording'}
-            </button>
-            <button className="btn btn-ghost" onClick={reset}>
-              Record again
-            </button>
-          </>
-        )}
-        {phase === 'done' && (
-          <button className="btn btn-primary" onClick={reset}>
-            Record another clip
-          </button>
-        )}
-      </div>
-
-      {phase === 'uploading' && (
-        <>
-          <p className="status">
-            Uploading {progress}%{chunkLabel ? ` · ${chunkLabel}` : ''}
-          </p>
-          <div className="progress" aria-hidden="true">
-            <span style={{ width: `${progress}%` }} />
+      <div className="recorder">
+        <section className="stage" aria-label="Camera">
+          <div className={`preview-wrap${phase === 'idle' || phase === 'done' ? ' is-idle' : ''}`}>
+            {phase === 'review' && previewUrl ? (
+              <video src={previewUrl} controls playsInline poster={POSTER} />
+            ) : (
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                autoPlay
+                poster={POSTER}
+                className={livePreview ? '' : 'is-hidden'}
+              />
+            )}
+            {phase === 'idle' && (
+              <div className="preview-empty">Camera preview starts after you choose settings and enable access.</div>
+            )}
+            {phase === 'done' && (
+              <div className="preview-empty">Upload complete. The clip is on the dashboard.</div>
+            )}
+            <div className={`rec-pill${phase === 'recording' ? ' on' : ''}`}>
+              <span className="rec-dot" />
+              REC {formatDuration(elapsed)}
+            </div>
           </div>
-        </>
-      )}
+
+          {phase !== 'done' && (
+            <label className="field name-field">
+              <span>Your name</span>
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Name shown on the dashboard"
+                autoComplete="name"
+                disabled={settingsLocked}
+              />
+            </label>
+          )}
+
+          <div className="actions">
+            {phase === 'idle' && (
+              <button className="btn btn-primary" type="button" onClick={enableCamera}>
+                Enable camera
+              </button>
+            )}
+            {phase === 'ready' && (
+              <>
+                <button className="btn btn-primary" type="button" onClick={startRecording}>
+                  Start recording
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={reset}>
+                  Change settings
+                </button>
+              </>
+            )}
+            {phase === 'recording' && (
+              <button className="btn btn-primary" type="button" onClick={stopRecording}>
+                Stop
+              </button>
+            )}
+            {phase === 'review' && (
+              <>
+                <button className="btn btn-primary" type="button" onClick={upload}>
+                  {error ? 'Retry upload' : 'Upload recording'}
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={reset}>
+                  Record again
+                </button>
+              </>
+            )}
+            {phase === 'done' && (
+              <>
+                <Link className="btn btn-primary" to="/dashboard">
+                  Open dashboard
+                </Link>
+                <button className="btn btn-ghost" type="button" onClick={reset}>
+                  Record another clip
+                </button>
+              </>
+            )}
+          </div>
+
+          {phase === 'uploading' && (
+            <>
+              <p className="status">
+                Uploading {progress}%{chunkLabel ? `. ${chunkLabel}` : ''}
+              </p>
+              <div className="progress" aria-hidden="true">
+                <span style={{ transform: `scaleX(${progress / 100})` }} />
+              </div>
+            </>
+          )}
+        </section>
+
+        <aside className="rail">
+          {phase !== 'done' && (
+            <div className="setup-grid">
+              <label className="field">
+                <span>Resolution</span>
+                <select
+                  value={resolution}
+                  onChange={(event) => setResolution(event.target.value as Resolution)}
+                  disabled={settingsLocked}
+                >
+                  {(specs?.resolutions ?? ['720p', '1080p', '4k']).map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Frame rate</span>
+                <select
+                  value={fps}
+                  onChange={(event) => setFps(Number(event.target.value))}
+                  disabled={settingsLocked}
+                >
+                  {(specs?.fps_options ?? [24, 30, 60]).map((option) => (
+                    <option key={option} value={option}>
+                      {option} fps
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Camera</span>
+                <select
+                  value={camera}
+                  onChange={(event) => setCamera(event.target.value as CameraFacing)}
+                  disabled={settingsLocked}
+                >
+                  <option value="user">Front camera</option>
+                  <option value="environment">Rear camera</option>
+                </select>
+              </label>
+            </div>
+          )}
+
+          <dl className="spec-list">
+            <div>
+              <dt>Requested</dt>
+              <dd>
+                {resolution}, {fps} fps, {cameraLabel(camera)}
+              </dd>
+            </div>
+            <div>
+              <dt>Audio</dt>
+              <dd>mono, 48 kHz</dd>
+            </div>
+            <div>
+              <dt>Actual</dt>
+              <dd>
+                {settings?.width && settings?.height ? `${settings.width}×${settings.height}` : 'waiting'}
+                {settings?.fps ? `, ${settings.fps} fps` : ''}
+              </dd>
+            </div>
+            <div className={belowSpec ? 'warn' : undefined}>
+              <dt>Captured audio</dt>
+              <dd>
+                {settings?.channels && settings?.sampleRate
+                  ? `${settings.channels} ch, ${settings.sampleRate} Hz`
+                  : 'waiting'}
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
       {apiHint && <p className="status">{apiHint}</p>}
       {error && <p className="status error">{error}</p>}
       {belowSpec && phase !== 'idle' && (

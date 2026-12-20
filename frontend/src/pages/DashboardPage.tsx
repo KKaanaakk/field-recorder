@@ -28,26 +28,37 @@ export default function DashboardPage() {
   }, [])
 
   return (
-    <main className="page">
+    <main className="page" id="main">
       <div className="dashboard-head">
         <div>
           <h1>Recordings</h1>
           <p className="lede">
             {loading && items.length === 0
               ? 'Loading stored clips…'
-              : `${total} clip${total === 1 ? '' : 's'} stored as files plus metadata rows.`}
+              : `${total} clip${total === 1 ? '' : 's'} ready to play.`}
           </p>
         </div>
-        <button className="btn btn-ghost" onClick={() => load()} disabled={loading}>
+        <button className="btn btn-ghost" type="button" onClick={() => load()} disabled={loading}>
           Refresh
         </button>
       </div>
 
       <div className="table-wrap">
         {loading && items.length === 0 ? (
-          <div className="empty">Loading recordings…</div>
+          <div className="skeleton" aria-busy="true" aria-live="polite">
+            <span className="visually-hidden">Loading recordings…</span>
+            <div className="skeleton-row" />
+            <div className="skeleton-row" />
+            <div className="skeleton-row" />
+            <div className="skeleton-row" />
+          </div>
         ) : items.length === 0 ? (
-          <div className="empty">No recordings yet. Capture a clip on the recorder page, then refresh.</div>
+          <div className="empty">
+            <p>No recordings yet. Capture a clip on the recorder page, then refresh.</p>
+            <Link className="btn btn-primary" to="/">
+              Record a clip
+            </Link>
+          </div>
         ) : (
           <>
             <table className="desktop-table">
@@ -67,18 +78,18 @@ export default function DashboardPage() {
                   <tr key={item.id}>
                     <td>{item.contributor_name}</td>
                     <td>{new Date(item.created_at).toLocaleString()}</td>
-                    <td>{item.device_type || '—'}</td>
+                    <td>{item.device_type || 'unknown'}</td>
                     <td>
-                      {item.requested_resolution} · {item.requested_fps} fps
+                      {item.requested_resolution}, {item.requested_fps} fps
                       <div className="muted">{cameraLabel(item.requested_camera)}</div>
                     </td>
                     <td>
                       {item.actual_width && item.actual_height
                         ? `${item.actual_width}×${item.actual_height}`
-                        : '—'}
-                      {' · '}
-                      {item.duration_ms ? formatDuration(item.duration_ms) : '—'}
-                      {' · '}
+                        : 'none'}
+                      {', '}
+                      {item.duration_ms ? formatDuration(item.duration_ms) : 'none'}
+                      {', '}
                       {formatBytes(item.byte_size)}
                       <div>
                         <span className={`badge ${item.spec_ok ? 'ok' : item.status === 'failed' ? 'fail' : 'warn'}`}>
@@ -102,17 +113,21 @@ export default function DashboardPage() {
                     <Link to={`/dashboard/${item.id}`}>Play</Link>
                   </div>
                   <p>
-                    {new Date(item.created_at).toLocaleString()} · {item.device_type || 'unknown'} ·{' '}
-                    {item.duration_ms ? formatDuration(item.duration_ms) : '—'}
+                    {new Date(item.created_at).toLocaleString()}
+                    {', '}
+                    {item.device_type || 'unknown'}
+                    {', '}
+                    {item.duration_ms ? formatDuration(item.duration_ms) : 'none'}
                   </p>
                   <p>
-                    Requested {item.requested_resolution} · {item.requested_fps} fps · {cameraLabel(item.requested_camera)}
+                    Requested {item.requested_resolution}, {item.requested_fps} fps, {cameraLabel(item.requested_camera)}
                   </p>
                   <p>
                     {item.actual_width && item.actual_height
                       ? `${item.actual_width}×${item.actual_height}`
-                      : '—'}{' '}
-                    · {formatBytes(item.byte_size)}
+                      : 'none'}
+                    {', '}
+                    {formatBytes(item.byte_size)}
                   </p>
                   <span className={`badge ${item.spec_ok ? 'ok' : item.status === 'failed' ? 'fail' : 'warn'}`}>
                     {item.status === 'failed' ? 'failed' : item.spec_ok ? 'on spec' : 'check specs'}
